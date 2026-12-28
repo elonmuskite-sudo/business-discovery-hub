@@ -33,7 +33,7 @@ function EligibilityPage() {
         <aside className="eligibility-aside"><div className="aside-icon"><Info size={22} aria-hidden="true" /></div><h3>Take your time</h3><p>A legitimate decision does not need to be rushed. Ask a trusted person to read the program notice with you if that would help.</p><div className="aside-rule" /><Link to="/questions" className="inline-link">Read common questions <ArrowRight size={15} aria-hidden="true" /></Link></aside>
       </section>
       <section className="caution-strip"><ShieldAlert size={21} aria-hidden="true" /><div><strong>Be careful with unexpected eligibility claims.</strong><p>A caller, text, or social post cannot establish eligibility on its own. Verify any claim through a program channel you confirm independently.</p></div></section>
-      <PageCta title="Ready to understand the next step?" to="/apply" label="Read how to apply">The application guide explains how to approach official instructions safely. This website does not receive grant applications.</PageCta>
+      <PageCta title="Ready to understand the next step?" to="/apply" label="Read how to apply">The application guide explains what the application asks for and how to approach it safely.</PageCta>
     </div>
   </main>;
 }

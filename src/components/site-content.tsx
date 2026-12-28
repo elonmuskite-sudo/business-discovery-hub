@@ -22,7 +22,7 @@ export function SectionHeading({ eyebrow, title, children }: { eyebrow?: string;
   return <div className="content-heading">{eyebrow ? <p className="eyebrow">{eyebrow}</p> : null}<h2>{title}</h2>{children ? <div className="content-heading-copy">{children}</div> : null}</div>;
 }
 
-export function PageCta({ title, children, to, label }: { title: string; children: ReactNode; to: "/grant" | "/eligibility" | "/apply" | "/about" | "/questions" | "/safety"; label: string }) {
+export function PageCta({ title, children, to, label }: { title: string; children: ReactNode; to: "/grant" | "/eligibility" | "/apply" | "/application" | "/about" | "/questions" | "/safety"; label: string }) {
   return <section className="page-cta"><div><p className="eyebrow">Keep exploring</p><h2>{title}</h2><p>{children}</p></div><Link to={to} className="button button-primary">{label}<ArrowRight size={17} aria-hidden="true" /></Link></section>;
 }
 

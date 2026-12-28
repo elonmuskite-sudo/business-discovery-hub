@@ -28,3 +28,9 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules
+
+- Sign-in uses Lovable Auth (managed accounts); never call `supabase.auth`. Why: it returns no user here.
+- Private data is read and written through server functions in `src/lib/*.functions.ts` with `requireSupabaseAuth`, keyed on the signed-in user. Why: route guards do not protect data.
+- Form rules live in a client-safe zod schema in `src/lib/` shared by the form and the server function. Why: one source of truth for validation.

@@ -11,11 +11,13 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AboutRouteImport } from './routes/about'
+import { Route as ApplicationRouteImport } from './routes/application'
 import { Route as ApplyRouteImport } from './routes/apply'
 import { Route as EligibilityRouteImport } from './routes/eligibility'
 import { Route as GrantRouteImport } from './routes/grant'
 import { Route as QuestionsRouteImport } from './routes/questions'
 import { Route as SafetyRouteImport } from './routes/safety'
+import { Route as ApiAuthSplatRouteImport } from './routes/api/auth.$'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -25,6 +27,11 @@ const IndexRoute = IndexRouteImport.update({
 const AboutRoute = AboutRouteImport.update({
   id: '/about',
   path: '/about',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApplicationRoute = ApplicationRouteImport.update({
+  id: '/application',
+  path: '/application',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApplyRoute = ApplyRouteImport.update({
@@ -52,73 +59,92 @@ const SafetyRoute = SafetyRouteImport.update({
   path: '/safety',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiAuthSplatRoute = ApiAuthSplatRouteImport.update({
+  id: '/api/auth/$',
+  path: '/api/auth/$',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
+  '/application': typeof ApplicationRoute
   '/apply': typeof ApplyRoute
   '/eligibility': typeof EligibilityRoute
   '/grant': typeof GrantRoute
   '/questions': typeof QuestionsRoute
   '/safety': typeof SafetyRoute
+  '/api/auth/$': typeof ApiAuthSplatRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
+  '/application': typeof ApplicationRoute
   '/apply': typeof ApplyRoute
   '/eligibility': typeof EligibilityRoute
   '/grant': typeof GrantRoute
   '/questions': typeof QuestionsRoute
   '/safety': typeof SafetyRoute
+  '/api/auth/$': typeof ApiAuthSplatRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
+  '/application': typeof ApplicationRoute
   '/apply': typeof ApplyRoute
   '/eligibility': typeof EligibilityRoute
   '/grant': typeof GrantRoute
   '/questions': typeof QuestionsRoute
   '/safety': typeof SafetyRoute
+  '/api/auth/$': typeof ApiAuthSplatRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
     | '/about'
+    | '/application'
     | '/apply'
     | '/eligibility'
     | '/grant'
     | '/questions'
     | '/safety'
+    | '/api/auth/$'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/about'
+    | '/application'
     | '/apply'
     | '/eligibility'
     | '/grant'
     | '/questions'
     | '/safety'
+    | '/api/auth/$'
   id:
     | '__root__'
     | '/'
     | '/about'
+    | '/application'
     | '/apply'
     | '/eligibility'
     | '/grant'
     | '/questions'
     | '/safety'
+    | '/api/auth/$'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AboutRoute: typeof AboutRoute
+  ApplicationRoute: typeof ApplicationRoute
   ApplyRoute: typeof ApplyRoute
   EligibilityRoute: typeof EligibilityRoute
   GrantRoute: typeof GrantRoute
   QuestionsRoute: typeof QuestionsRoute
   SafetyRoute: typeof SafetyRoute
+  ApiAuthSplatRoute: typeof ApiAuthSplatRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -135,6 +161,13 @@ declare module '@tanstack/react-router' {
       path: '/about'
       fullPath: '/about'
       preLoaderRoute: typeof AboutRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/application': {
+      id: '/application'
+      path: '/application'
+      fullPath: '/application'
+      preLoaderRoute: typeof ApplicationRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/apply': {
@@ -172,17 +205,26 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SafetyRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/auth/$': {
+      id: '/api/auth/$'
+      path: '/api/auth/$'
+      fullPath: '/api/auth/$'
+      preLoaderRoute: typeof ApiAuthSplatRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AboutRoute: AboutRoute,
+  ApplicationRoute: ApplicationRoute,
   ApplyRoute: ApplyRoute,
   EligibilityRoute: EligibilityRoute,
   GrantRoute: GrantRoute,
   QuestionsRoute: QuestionsRoute,
   SafetyRoute: SafetyRoute,
+  ApiAuthSplatRoute: ApiAuthSplatRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

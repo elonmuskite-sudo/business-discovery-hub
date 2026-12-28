@@ -10,7 +10,11 @@ import {
 } from "@tanstack/react-router";
 import { useEffect, type ReactNode } from "react";
 
+import { AuthSessionProvider } from "@lovable.dev/lovable-auth-js";
+
 import appCss from "../styles.css?url";
+import { loadSession } from "@/integrations/auth/session";
+import { lovable } from "@/integrations/lovable-client";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { SiteFooter, SiteHeader } from "../components/site-shell";
 
@@ -75,6 +79,8 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
 }
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
+  headers: () => ({ "Cache-Control": "private, no-store" }),
+  beforeLoad: async () => ({ session: await loadSession() }),
   head: () => ({
     meta: [
       { charSet: "utf-8" },
@@ -116,10 +122,11 @@ function RootShell({ children }: { children: ReactNode }) {
 }
 
 function RootComponent() {
-  const { queryClient } = Route.useRouteContext();
+  const { queryClient, session } = Route.useRouteContext();
 
   return (
     <QueryClientProvider client={queryClient}>
+      <AuthSessionProvider client={lovable.auth} session={session}>
       <div className="site-shell">
         <div className="trust-ribbon">
           <span className="trust-ribbon-mark" aria-hidden="true">✳</span>
@@ -130,6 +137,7 @@ function RootComponent() {
         <Outlet />
         <SiteFooter />
       </div>
+      </AuthSessionProvider>
     </QueryClientProvider>
   );
 }

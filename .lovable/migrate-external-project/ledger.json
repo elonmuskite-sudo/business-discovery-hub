@@ -1,6 +1,30 @@
 [
-  {"capability":"code: 7 information pages, shared header/footer, styles","source":"github elonmuskite-sudo/senior-support-grants","outcome":"migrate","status":"in_progress","next_action":"verify pages render"},
-  {"capability":"schema and records","source":"none in source","outcome":"absent","status":"verified","next_action":"none"},
-  {"capability":"auth identities","source":"none in source","outcome":"new feature requested","status":"pending","next_action":"user to say what signed-in people can do"},
-  {"capability":"external providers, webhooks, schedules, secrets","source":"none in source","outcome":"absent","status":"verified","next_action":"none"}
+ {
+  "capability": "code: 7 information pages, shared header/footer, styles",
+  "source": "github elonmuskite-sudo/senior-support-grants",
+  "outcome": "migrate",
+  "status": "verified",
+  "next_action": "none"
+ },
+ {
+  "capability": "schema and records",
+  "source": "none in source",
+  "outcome": "none in source; new applications table added",
+  "status": "verified",
+  "next_action": "none"
+ },
+ {
+  "capability": "auth identities",
+  "source": "none in source",
+  "outcome": "Lovable Auth sign-in added; no existing users to import",
+  "status": "verified",
+  "next_action": "none"
+ },
+ {
+  "capability": "external providers, webhooks, schedules, secrets",
+  "source": "none in source",
+  "outcome": "absent",
+  "status": "verified",
+  "next_action": "none"
+ }
 ]

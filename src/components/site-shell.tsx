@@ -1,4 +1,7 @@
-import { Link } from "@tanstack/react-router";
+import { Link, useRouter } from "@tanstack/react-router";
+import { ManageAccountButton, SignInButton, SignOutButton } from "@lovable.dev/lovable-auth-js";
+
+import { lovable } from "@/integrations/lovable-client";
 import { ArrowRight, Menu } from "lucide-react";
 
 const navigation = [
@@ -8,6 +11,35 @@ const navigation = [
   { label: "About", to: "/about" as const },
   { label: "FAQs", to: "/questions" as const },
 ];
+
+function AccountControls({ variant }: { variant: "desktop" | "mobile" }) {
+  const router = useRouter();
+  const { data: session } = lovable.auth.useSession();
+  const refresh = () => { void router.invalidate(); };
+  const wrapper = variant === "desktop" ? "account-controls" : "mobile-account";
+  const buttonClass = variant === "desktop" ? "header-cta" : undefined;
+
+  if (!session) {
+    return (
+      <div className={wrapper}>
+        <SignInButton client={lovable.auth} callbackURL="/application" errorCallbackURL="/application" locale="en" onSignedIn={refresh}>
+          <button type="button" className={buttonClass}>Sign in</button>
+        </SignInButton>
+      </div>
+    );
+  }
+  return (
+    <div className={wrapper}>
+      {variant === "desktop" ? <span className="account-name">{session.user.name ?? session.user.email ?? "Signed in"}</span> : null}
+      <ManageAccountButton client={lovable.auth}>
+        <button type="button" className={buttonClass}>Manage account</button>
+      </ManageAccountButton>
+      <SignOutButton client={lovable.auth} callbackURL="/" onSignedOut={refresh}>
+        <button type="button" className={buttonClass}>Sign out</button>
+      </SignOutButton>
+    </div>
+  );
+}
 
 export function SiteHeader() {
   return (
@@ -20,12 +52,14 @@ export function SiteHeader() {
         <nav className="desktop-nav" aria-label="Main navigation">
           {navigation.map((item) => <Link key={item.to} to={item.to} className="nav-link">{item.label}</Link>)}
         </nav>
-        <Link to="/apply" className="header-cta">Application guide <ArrowRight size={15} aria-hidden="true" /></Link>
+        <Link to="/application" className="header-cta">Apply <ArrowRight size={15} aria-hidden="true" /></Link>
+        <AccountControls variant="desktop" />
         <details className="mobile-menu">
           <summary aria-label="Open navigation menu"><Menu size={21} aria-hidden="true" /><span>Menu</span></summary>
           <nav aria-label="Mobile navigation">
             {navigation.map((item) => <Link key={item.to} to={item.to} className="mobile-nav-link">{item.label}<span aria-hidden="true">↗</span></Link>)}
-            <Link to="/apply" className="mobile-nav-cta">Read application guidance <ArrowRight size={16} aria-hidden="true" /></Link>
+            <Link to="/application" className="mobile-nav-cta">Apply for the grant <ArrowRight size={16} aria-hidden="true" /></Link>
+            <AccountControls variant="mobile" />
           </nav>
         </details>
       </div>
