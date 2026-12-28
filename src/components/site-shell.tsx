@@ -2,7 +2,9 @@ import { Link, useRouter } from "@tanstack/react-router";
 import { ManageAccountButton, SignInButton, SignOutButton } from "@lovable.dev/lovable-auth-js";
 
 import { lovable } from "@/integrations/lovable-client";
-import { ArrowRight, Menu } from "lucide-react";
+import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
+import { useState } from "react";
+import { ArrowRight, BookOpenCheck, ClipboardCheck, FileText, Home, Menu } from "lucide-react";
 
 const navigation = [
   { label: "The grant", to: "/grant" as const },
@@ -49,21 +51,58 @@ export function SiteHeader() {
           <span className="wordmark-overline">COMMUNITY SUPPORT PROGRAM</span>
           <span className="wordmark-name">Senior Taxpayers <strong>Grant</strong></span>
         </Link>
-        <nav className="desktop-nav" aria-label="Main navigation">
-          {navigation.map((item) => <Link key={item.to} to={item.to} className="nav-link">{item.label}</Link>)}
-        </nav>
-        <Link to="/application" className="header-cta">Apply <ArrowRight size={15} aria-hidden="true" /></Link>
         <AccountControls variant="desktop" />
-        <details className="mobile-menu">
-          <summary aria-label="Open navigation menu"><Menu size={21} aria-hidden="true" /><span>Menu</span></summary>
-          <nav aria-label="Mobile navigation">
-            {navigation.map((item) => <Link key={item.to} to={item.to} className="mobile-nav-link">{item.label}<span aria-hidden="true">↗</span></Link>)}
-            <Link to="/application" className="mobile-nav-cta">Apply for the grant <ArrowRight size={16} aria-hidden="true" /></Link>
-            <AccountControls variant="mobile" />
-          </nav>
-        </details>
       </div>
     </header>
+  );
+}
+
+const bottomItems = [
+  { label: "Home", to: "/" as const, icon: Home },
+  { label: "The grant", to: "/grant" as const, icon: BookOpenCheck },
+  { label: "Eligibility", to: "/eligibility" as const, icon: ClipboardCheck },
+  { label: "Apply", to: "/application" as const, icon: FileText },
+];
+
+const moreLinks = [
+  { label: "How to apply", to: "/apply" as const },
+  { label: "About this program", to: "/about" as const },
+  { label: "FAQs", to: "/questions" as const },
+  { label: "Online safety guide", to: "/safety" as const },
+];
+
+export function BottomNav() {
+  const [moreOpen, setMoreOpen] = useState(false);
+  return (
+    <nav className="bottom-nav" aria-label="Main navigation">
+      <ul>
+        {bottomItems.map((item) => (
+          <li key={item.to}>
+            <Link to={item.to} className="bottom-nav-button" activeProps={{ className: "bottom-nav-button is-active", "aria-current": "page" }} activeOptions={{ exact: item.to === "/" }}>
+              <item.icon size={22} aria-hidden="true" />
+              <span>{item.label}</span>
+            </Link>
+          </li>
+        ))}
+        <li>
+          <Sheet open={moreOpen} onOpenChange={setMoreOpen}>
+            <SheetTrigger asChild>
+              <button type="button" className="bottom-nav-button"><Menu size={22} aria-hidden="true" /><span>More</span></button>
+            </SheetTrigger>
+            <SheetContent side="bottom" className="more-sheet">
+              <SheetHeader>
+                <SheetTitle>More</SheetTitle>
+                <SheetDescription>Helpful information and your account.</SheetDescription>
+              </SheetHeader>
+              <div className="more-sheet-links">
+                {moreLinks.map((item) => <Link key={item.to} to={item.to} className="mobile-nav-link" onClick={() => setMoreOpen(false)}>{item.label}<span aria-hidden="true">↗</span></Link>)}
+              </div>
+              <AccountControls variant="mobile" />
+            </SheetContent>
+          </Sheet>
+        </li>
+      </ul>
+    </nav>
   );
 }
 

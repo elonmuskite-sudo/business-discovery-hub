@@ -606,3 +606,19 @@ button.header-cta { cursor: pointer; font-family: inherit; }
   .signin-panel { grid-template-columns: minmax(0, 1fr); padding: 21px 17px; }
   .account-controls { display: none; }
 }
+
+/* Bottom navigation */
+.site-shell { padding-bottom: 84px; }
+.account-controls { display: flex; }
+.bottom-nav { position: fixed; right: 0; bottom: 0; left: 0; z-index: 40; padding: 8px 10px calc(8px + env(safe-area-inset-bottom)); border-top: 1px solid var(--border); background: color-mix(in oklab, var(--card) 96%, transparent); backdrop-filter: blur(10px); }
+.bottom-nav ul { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; max-width: 640px; margin: 0 auto; padding: 0; list-style: none; }
+.bottom-nav-button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; width: 100%; min-height: 56px; padding: 6px 4px; border: 0; border-radius: 12px; background: transparent; color: var(--muted-foreground); font: inherit; font-size: 12px; font-weight: 650; text-decoration: none; cursor: pointer; transition: background .18s ease, color .18s ease; }
+.bottom-nav-button:hover { background: var(--secondary); color: var(--primary); }
+.bottom-nav-button:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+.bottom-nav-button.is-active { background: color-mix(in oklab, var(--soft-forest) 55%, var(--card)); color: var(--primary); }
+.more-sheet { padding-bottom: calc(24px + env(safe-area-inset-bottom)); }
+.more-sheet-links { margin-top: 12px; }
+.more-sheet .mobile-account { margin-top: 14px; }
+@media (max-width: 720px) {
+  .account-controls { display: none; }
+}

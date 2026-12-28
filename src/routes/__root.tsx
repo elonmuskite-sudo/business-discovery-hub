@@ -16,7 +16,7 @@ import appCss from "../styles.css?url";
 import { loadSession } from "@/integrations/auth/session";
 import { lovable } from "@/integrations/lovable-client";
 import { reportLovableError } from "../lib/lovable-error-reporting";
-import { SiteFooter, SiteHeader } from "../components/site-shell";
+import { BottomNav, SiteFooter, SiteHeader } from "../components/site-shell";
 
 function NotFoundComponent() {
   return (
@@ -136,6 +136,7 @@ function RootComponent() {
         <SiteHeader />
         <Outlet />
         <SiteFooter />
+        <BottomNav />
       </div>
       </AuthSessionProvider>
     </QueryClientProvider>
