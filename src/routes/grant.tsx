@@ -1,4 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { GRANT_AGE_TEXT, GRANT_AMOUNT_TEXT } from "@/lib/grant-terms";
 import { ArrowRight, HeartHandshake, ShieldCheck, Sparkles } from "lucide-react";
 import { InfoBanner, PageCta, PageIntro, SectionHeading } from "../components/site-content";
 
@@ -17,6 +18,7 @@ function GrantPage() {
   return <main className="inner-page">
     <PageIntro eyebrow="The program" title="A community grant, explained clearly." description="The Senior Taxpayers Grant is a non-governmental program intended to provide support for older taxpayers. Here is how to understand the program and what to confirm before taking a next step." />
     <div className="site-width page-body">
+      <InfoBanner title="The grant at a glance">Open to people {GRANT_AGE_TEXT}. Awards range from {GRANT_AMOUNT_TEXT}. The program is run by a registered, independent organization.</InfoBanner>
       <InfoBanner title="This is not a government benefit">The Senior Taxpayers Grant is run by an independent organization. It is not a tax refund, government pension, tax authority service, or guaranteed public benefit.</InfoBanner>
       <section className="editorial-split">
         <div><p className="eyebrow">Support with dignity</p><h2>People deserve to know what they are saying yes to.</h2></div>

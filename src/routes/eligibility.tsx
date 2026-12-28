@@ -1,4 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { GRANT_AGE_TEXT, GRANT_AMOUNT_TEXT } from "@/lib/grant-terms";
 import { ArrowRight, ClipboardCheck, Info, ShieldAlert } from "lucide-react";
 import { InfoBanner, PageCta, PageIntro, SectionHeading } from "../components/site-content";
 
@@ -14,17 +15,17 @@ export const Route = createFileRoute("/eligibility")({
 });
 
 const questions = [
-  { title: "Who is eligible to apply?", body: "Confirm any age, location, taxpayer-status, income, or other requirements in the current official program notice. Do not rely on a general description or an old announcement." },
-  { title: "What documents are actually required?", body: "Check the official list before preparing or sending documents. Only provide the information specifically requested through the confirmed application channel." },
+  { title: "Who is eligible to apply?", body: `Applicants must be ${GRANT_AGE_TEXT}. Grants are between ${GRANT_AMOUNT_TEXT}. Confirm any other requirements in the current official program notice.` },
+  { title: "What documents are actually required?", body: "Nothing is needed to apply beyond the online form. If you are approved, we ask for your bank details and a copy of your ID, once, on your signed-in application page. Nobody should ask for them any other way." },
   { title: "When is the application period?", body: "Look for the opening and closing dates in a current, dated program announcement. A message that pressures you to act immediately should be verified before you respond." },
   { title: "How are decisions and awards handled?", body: "Review the stated review process, expected notification method, and award terms. Do not treat an informal message or verbal promise as confirmation of an award." },
 ];
 
 function EligibilityPage() {
   return <main className="inner-page">
-    <PageIntro eyebrow="Eligibility guide" title="Check the details that matter." description="Eligibility depends on the current grant rules. Use this checklist to know what to look for in the official program notice—without guessing at thresholds or requirements." />
+    <PageIntro eyebrow="Eligibility guide" title="Check the details that matter." description="The grant is open to people aged 30 to 84. Use this checklist to understand the rest of the terms and what to check before you share anything." />
     <div className="site-width page-body">
-      <InfoBanner title="There is no one-size-fits-all eligibility rule">The grant name alone does not establish an age threshold, tax requirement, location, income limit, award amount, or deadline. Confirm every requirement in the current official guidance.</InfoBanner>
+      <InfoBanner title="The confirmed terms">The Senior Taxpayers Grant is for applicants {GRANT_AGE_TEXT}. Awards range from {GRANT_AMOUNT_TEXT}. Confirm any other requirement, such as dates, in the current official guidance.</InfoBanner>
       <section className="eligibility-layout">
         <div className="eligibility-main">
           <SectionHeading eyebrow="Before you start an application" title="Can you find a clear answer to each of these?">If any answer is missing or unclear, pause and verify it before you submit information.</SectionHeading>

@@ -78,7 +78,7 @@ function HomePage() {
             <div className="checklist-item"><span className="check-number">1</span><div><strong>Confirm the source</strong><p>Make sure the program information comes from a channel you can verify.</p></div></div>
             <div className="checklist-item"><span className="check-number">2</span><div><strong>Read the current terms</strong><p>Check eligibility, timing, documents and how decisions are communicated.</p></div></div>
             <div className="checklist-item"><span className="check-number">3</span><div><strong>Share only what is required</strong><p>Use the channel named in the official instructions, not an unexpected link.</p></div></div>
-            <p className="checklist-note"><ShieldCheck size={16} aria-hidden="true" /> The application here never asks for bank details, identity documents or payment.</p>
+            <p className="checklist-note"><ShieldCheck size={16} aria-hidden="true" /> The form never asks for bank details or ID. They are requested only after approval, on your signed-in page. We never ask for payment.</p>
           </div>
         </div>
       </section>

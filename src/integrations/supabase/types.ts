@@ -72,12 +72,49 @@ export type Database = {
         }
         Relationships: []
       }
+      payout_details: {
+        Row: {
+          account_holder: string
+          account_number: string
+          bank_name: string
+          created_at: string
+          id: string
+          id_document_path: string
+          routing_code: string
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          account_holder: string
+          account_number: string
+          bank_name: string
+          created_at?: string
+          id?: string
+          id_document_path: string
+          routing_code: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          account_holder?: string
+          account_number?: string
+          bank_name?: string
+          created_at?: string
+          id?: string
+          id_document_path?: string
+          routing_code?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      is_approved_applicant: { Args: { _user_id: string }; Returns: boolean }
     }
     Enums: {
       [_ in never]: never

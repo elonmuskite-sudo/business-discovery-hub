@@ -1,13 +1,15 @@
 import { z } from "zod";
 
-export const AGE_RANGES = ["60–64", "65–69", "70–74", "75–79", "80 or older"] as const;
+import { AGE_RANGES } from "./grant-terms";
+
+export { AGE_RANGES };
 
 const text = (label: string, max: number) =>
   z.string().trim().min(1, `${label} is required`).max(max, `${label} is too long`);
 const optionalText = (label: string, max: number) => z.string().trim().max(max, `${label} is too long`);
 
-// The application asks for basic details and a postal address only. It never asks for
-// taxpayer IDs, bank details, identity documents or payment.
+// The application itself asks for basic details and a postal address only. Bank details and
+// an ID document are asked for later, after approval (see payout-schema.ts).
 export const applicationSchema = z.object({
   fullName: text("Full name", 100),
   email: z.string().trim().email("Enter a valid email address").max(255, "Email is too long"),

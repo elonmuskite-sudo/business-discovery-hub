@@ -3,11 +3,14 @@ import { createFileRoute, useRouter } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { SignInButton, SignUpButton } from "@lovable.dev/lovable-auth-js";
-import { CircleCheck, LockKeyhole } from "lucide-react";
+import { CircleCheck, Clock, LockKeyhole } from "lucide-react";
 
 import { InfoBanner, PageIntro } from "../components/site-content";
 import { lovable } from "@/integrations/lovable-client";
 import { getMyApplication, saveMyApplication } from "@/lib/application.functions";
+import { getMyPayout, saveMyPayout } from "@/lib/payout.functions";
+import { checkIdDocument, payoutSchema, type PayoutInput, type SavedPayout } from "@/lib/payout-schema";
+import { GRANT_AGE_TEXT, GRANT_AMOUNT_TEXT } from "@/lib/grant-terms";
 import { AGE_RANGES, applicationSchema, type ApplicationInput, type SavedApplication } from "@/lib/application-schema";
 
 export const Route = createFileRoute("/application")({
@@ -36,7 +39,7 @@ function ApplicationPage() {
   return <main className="inner-page">
     <PageIntro eyebrow="Your application" title="Apply in your own time." description="Sign in to fill in your application. You can come back later to review or update what you sent." />
     <div className="site-width page-body">
-      <InfoBanner title="What we ask for — and what we never ask for">The application asks for your name, contact details, age range, postal address and a short note about your situation. We never ask for a taxpayer ID, bank details, passwords, one-time codes, identity documents or any payment.</InfoBanner>
+      <InfoBanner title="What we ask for, and when">Applicants are {GRANT_AGE_TEXT}, and grants run from {GRANT_AMOUNT_TEXT}. The application asks only for your name, contact details, age range, postal address and a short note about your situation. Bank details and a copy of your ID are asked for only after your application is approved, and only here once you are signed in. We never ask for passwords, one-time codes or any payment, and never by phone, email or message.</InfoBanner>
       {search.error ? <div className="form-alert" role="alert"><strong>Sign-in did not complete.</strong> {search.error_description ?? "Please try again."}</div> : null}
       {isPending ? <p className="form-status">Checking whether you are signed in…</p> : session ? <SignedInApplication email={session.user.email ?? ""} name={session.user.name ?? ""} /> : <SignedOutPanel />}
     </div>
@@ -73,7 +76,87 @@ function SignedInApplication({ email, name }: { email: string; name: string }) {
 
   if (query.isPending) return <p className="form-status">Loading your application…</p>;
   if (query.isError) return <div className="form-alert" role="alert">{query.error instanceof Error ? query.error.message : "We could not load your application."} <button type="button" className="inline-link" onClick={() => { void query.refetch(); }}>Try again</button></div>;
-  return <ApplicationForm saved={query.data} initial={query.data ?? { ...EMPTY, email, fullName: name }} />;
+  return <>
+    <ApplicationForm saved={query.data} initial={query.data ?? { ...EMPTY, email, fullName: name }} />
+    {query.data ? <PayoutSection status={query.data.status} /> : null}
+  </>;
+}
+
+function PayoutSection({ status }: { status: string }) {
+  const load = useServerFn(getMyPayout);
+  const query = useQuery({ queryKey: ["my-payout", status], queryFn: () => load() });
+
+  if (status === "declined") return <section className="signin-panel"><div><h2>Your application was not approved</h2><p>No further details are needed from you.</p></div></section>;
+  if (status !== "approved") return <section className="signin-panel">
+    <div className="notice-card-icon"><Clock size={23} aria-hidden="true" /></div>
+    <div><h2>Your application is being reviewed</h2><p>If it is approved, a step to add your bank details and a copy of your ID will appear here, on this page. Nobody will ask you for them by phone, email or message.</p></div>
+  </section>;
+  if (query.isPending) return <p className="form-status">Loading your payout step…</p>;
+  if (query.isError) return <div className="form-alert" role="alert">{query.error instanceof Error ? query.error.message : "We could not load your details."} <button type="button" className="inline-link" onClick={() => { void query.refetch(); }}>Try again</button></div>;
+  return <PayoutForm saved={query.data} />;
+}
+
+function PayoutForm({ saved }: { saved: SavedPayout }) {
+  const queryClient = useQueryClient();
+  const save = useServerFn(saveMyPayout);
+  const [values, setValues] = useState<PayoutInput>({ accountHolder: saved.details?.accountHolder ?? "", bankName: saved.details?.bankName ?? "", accountNumber: "", routingCode: "" });
+  const [file, setFile] = useState<File | null>(null);
+  const [errors, setErrors] = useState<Partial<Record<keyof PayoutInput | "idDocument", string>>>({});
+  const [justSaved, setJustSaved] = useState(false);
+  const mutation = useMutation({
+    mutationFn: (data: FormData) => save({ data }),
+    onSuccess: async () => { setJustSaved(true); setFile(null); await queryClient.invalidateQueries({ queryKey: ["my-payout"] }); },
+  });
+  const set = (key: keyof PayoutInput) => (event: { target: { value: string } }) => { setJustSaved(false); setValues((prev) => ({ ...prev, [key]: event.target.value })); };
+
+  const onSubmit = (event: FormEvent) => {
+    event.preventDefault();
+    const next: typeof errors = {};
+    const parsed = payoutSchema.safeParse(values);
+    if (!parsed.success) for (const issue of parsed.error.issues) { const key = issue.path[0]; if (typeof key === "string" && !(key in next)) next[key as keyof PayoutInput] = issue.message; }
+    if (file) { const problem = checkIdDocument(file); if (problem) next.idDocument = problem; }
+    else if (!saved.details?.hasIdDocument) next.idDocument = "Upload a photo or scan of your ID document";
+    setErrors(next);
+    if (Object.keys(next).length > 0 || !parsed.success) return;
+    const form = new FormData();
+    for (const [key, value] of Object.entries(parsed.data)) form.append(key, value);
+    if (file) form.append("idDocument", file);
+    mutation.mutate(form);
+  };
+
+  const field = (key: keyof PayoutInput, label: string, autoComplete?: string) => (
+    <div className="form-field">
+      <label htmlFor={`payout-${key}`}>{label}</label>
+      <input id={`payout-${key}`} type="text" autoComplete={autoComplete ?? "off"} value={values[key]} onChange={set(key)} aria-invalid={errors[key] ? true : undefined} />
+      {errors[key] ? <p className="field-error">{errors[key]}</p> : null}
+    </div>
+  );
+
+  return <form className="application-form" onSubmit={onSubmit} noValidate>
+    <div className="form-saved-note"><CircleCheck size={19} aria-hidden="true" /><span><strong>Your application is approved.</strong> To pay your grant, please add your bank details and a copy of your ID below. This page is the only place we ask for them.</span></div>
+    {saved.details ? <div className="form-saved-note"><CircleCheck size={19} aria-hidden="true" /><span>We hold payout details for {saved.details.bankName}, account ending {saved.details.accountLast4}, with an ID document on file. Enter them again below only if you need to change them.</span></div> : null}
+    <fieldset>
+      <legend>Bank details for payment</legend>
+      <div className="form-grid">
+        {field("accountHolder", "Account holder name", "name")}
+        {field("bankName", "Bank name")}
+        {field("accountNumber", "Account number")}
+        {field("routingCode", "Routing or sort code")}
+      </div>
+    </fieldset>
+    <fieldset>
+      <legend>Copy of your ID</legend>
+      <div className="form-field">
+        <label htmlFor="payout-idDocument">Photo or scan of a government-issued ID</label>
+        <input id="payout-idDocument" type="file" accept="image/jpeg,image/png,application/pdf" onChange={(event) => { setJustSaved(false); setFile(event.target.files?.[0] ?? null); }} aria-invalid={errors.idDocument ? true : undefined} />
+        <p className="field-hint">JPG, PNG or PDF, up to 5 MB. It is stored privately and only used to confirm who you are.</p>
+        {errors.idDocument ? <p className="field-error">{errors.idDocument}</p> : null}
+      </div>
+    </fieldset>
+    {mutation.isError ? <div className="form-alert" role="alert">{mutation.error instanceof Error ? mutation.error.message : "We could not save your details."}</div> : null}
+    {justSaved ? <div className="form-saved-note" role="status"><CircleCheck size={19} aria-hidden="true" /><span>Your payout details have been saved.</span></div> : null}
+    <button type="submit" className="button button-primary" disabled={mutation.isPending}>{mutation.isPending ? "Saving…" : saved.details ? "Update payout details" : "Save payout details"}</button>
+  </form>;
 }
 
 type FieldErrors = Partial<Record<keyof ApplicationInput, string>>;
@@ -153,7 +236,7 @@ function ApplicationForm({ saved, initial }: { saved: SavedApplication | null; i
       <div className="form-field">
         <label htmlFor="app-situation">Tell us briefly why you are applying</label>
         <textarea id="app-situation" rows={6} maxLength={1500} value={values.situation} onChange={set("situation")} aria-invalid={errors.situation ? true : undefined} />
-        <p className="field-hint">Please do not include bank details, ID numbers or passwords here.</p>
+        <p className="field-hint">Please do not include bank details, ID numbers or passwords here. Those are asked for separately, only after approval.</p>
         {errors.situation ? <p className="field-error">{errors.situation}</p> : null}
       </div>
     </fieldset>
